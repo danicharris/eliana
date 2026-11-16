@@ -606,7 +606,7 @@
       let mesFiltro = parseInt(document.getElementById("selectMes").value, 10);
       let añoFiltro = parseInt(document.getElementById("selectAño").value, 10);
 
-      let cuentasRaw = { "Bancolombia": 0, "Nequi": 0, "Efectivo": 0 };
+      let cuentasRaw = { "Avvillas": 0, "Bancolombia": 0, "Nequi": 0, "Efectivo": 0 };
       if (Array.isArray(dataDetalle)) {
         dataDetalle.forEach(row => {
           let fecha = parseFecha(row.Fecha || row.date || row.dia);
@@ -627,6 +627,7 @@
       document.getElementById('balTotalCuentas').innerText = `${Object.keys(cuentasRaw).length} CUENTAS ACTIVAS`;
 
       let cuentasConfig = [
+        { nombre: "Avvillas", tipo: "Cuenta de ahorros", val: cuentasRaw["Avvillas"] || 0, inicial: "AV", bg: "#E53935", color: "#FFF" },
         { nombre: "Bancolombia", tipo: "Cuenta de ahorros", val: cuentasRaw["Bancolombia"] || 0, inicial: "BC", bg: "#FDDA24", color: "#000" },
         { nombre: "Nequi", tipo: "Cartera digital", val: cuentasRaw["Nequi"] || 0, inicial: "NQ", bg: "#E00075", color: "#FFF" },
         { nombre: "Efectivo", tipo: "Físico", val: cuentasRaw["Efectivo"] || 0, inicial: "EF", bg: "#00C853", color: "#FFF" }
