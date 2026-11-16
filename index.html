@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Control Financiero Total</title>
+  
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Finanzas">
+  
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0B1325 0%, #050811 100%);
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --border-color: rgba(255, 255, 255, 0.15);
+      --text-main: #FFFFFF;
+      --text-sub: #8E9DAE;
+      --accent-green: #00FF88;
+      --accent-red: #FF3366;
+      --accent-blue: #3A86FF;
+      --accent-gold: #FFD700;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 80px;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-select {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 6px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .filter-select option {
+      background: #0B1325;
+      color: var(--text-main);
+    }
+
+    .refresh-btn {
+      background: rgba(0, 255, 136, 0.12);
+      border: 1px solid rgba(0, 255, 136, 0.4);
+      color: var(--accent-green);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      padding: 9px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    .section-block {
+      background: rgba(255, 255, 255, 0.03);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--accent-blue);
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      margin-bottom: 2px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .total-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .total-title {
+      font-size: 11px;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .total-amount {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+    .total-sub {
+      font-size: 10px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .row-info h4 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .row-info span {
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+    .row-right {
+      text-align: right;
+    }
+    .row-right .val {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .row-right .sub {
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+
+    .calendar-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-title {
+      font-size: 9.5px;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 3px;
+      color: var(--text-main);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-day-header {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding: 4px 0;
+    }
+    .cal-cell {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px;
+      position: relative;
+    }
+    .cal-cell.empty {
+      background: transparent;
+      border: none;
+    }
+    .cal-cell.has-expense {
+      background: rgba(255, 51, 102, 0.22);
+      border-color: rgba(255, 51, 102, 0.4);
+    }
+    .cal-cell.max-expense {
+      border: 2px solid var(--accent-gold) !important;
+      background: rgba(255, 215, 0, 0.15) !important;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+    }
+    .cal-cell.today {
+      border-color: var(--accent-green);
+    }
+    .cal-day-num {
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .cal-day-amount {
+      font-size: 9px;
+      font-weight: 700;
+      color: #FF88AA;
+      text-align: right;
+    }
+    .max-badge-tag {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      font-size: 8px;
+      background: var(--accent-gold);
+      color: #000;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+
+    .btn-toggle-tabla {
+      width: 100%;
+      background: rgba(58, 134, 255, 0.12);
+      border: 1px solid rgba(58, 134, 255, 0.4);
+      color: var(--accent-blue);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: all 0.2s ease;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-toggle-tabla:hover {
+      background: rgba(58, 134, 255, 0.25);
+    }
+
+    .tabla-wrapper {
+      display: none;
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      margin-top: 6px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .tabla-detalle {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: left;
+    }
+
+    .tabla-detalle th {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent-blue);
+      padding: 10px;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .tabla-detalle td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .tabla-detalle tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header-bar">
+      <div class="header-title">⚡ MIS FINANZAS</div>
+      <div class="header-actions">
+        <select id="selectMes" class="filter-select" onchange="renderTodo()"></select>
+        <select id="selectAño" class="filter-select" onchange="renderTodo()"></select>
+        <button class="refresh-btn" onclick="cargarDatos()">🔄</button>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('balance')">Balance</button>
+      <button class="tab-btn" onclick="switchTab('calendario')">Calendario</button>
+    </div>
+
+    <div id="loadingView" class="loading">Cargando datos directos de Google Sheets...</div>
+
+    <div id="balanceView" class="view-section active">
+      <div class="section-block">
+        <div class="section-title">BALANCE GENERAL</div>
+        <div class="total-card">
+          <div class="total-title">Balance Total</div>
+          <div class="total-amount" id="balTotalNum">$0</div>
+          <div class="total-sub" id="balTotalCuentas">0 CUENTAS ACTIVAS</div>
+        </div>
+        <div id="cuentasContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+        
+        <button class="btn-toggle-tabla" onclick="toggleTablaDetalle()">📊 VER REGISTRO DETALLE</button>
+        <div id="tablaWrapper" class="tabla-wrapper">
+          <table class="tabla-detalle" id="tablaDetalleContent"></table>
+        </div>
+      </div>
+    </div>
+
+    <div id="calendarioView" class="view-section">
+      <div class="section-block">
+        <div class="section-title" id="mesTituloCalendario">CALENDARIO MENSUAL</div>
+        
+        <div class="calendar-stats">
+          <div class="stat-card">
+            <div class="stat-title">Total Gastos Mes</div>
+            <div class="stat-val" id="calTotalGastos" style="color: var(--accent-red);">$0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Promedio Diario</div>
+            <div class="stat-val" id="calPromedioDiario">$0</div>
+          </div>
+        </div>
+
+        <div class="card" style="background:transparent; border:none; padding:0;">
+          <div class="calendar-grid" id="calendarGrid">
+            <div class="cal-day-header">L</div><div class="cal-day-header">M</div><div class="cal-day-header">M</div>
+            <div class="cal-day-header">J</div><div class="cal-day-header">V</div><div class="cal-day-header">S</div><div class="cal-day-header">D</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const sheetID = "1yki_0xzSZ6bjBQIbzk4jhhgIg0qcfcq2BVltX79fsiY";
+    const sheetNameDetalle = "Detalle";
+
+    let dataDetalle = [];
+
+    const MESES_NOMBRES = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", 
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    function inicializarFiltros() {
+      const hoy = new Date();
+      const mesActual = hoy.getMonth();
+      const añoActual = hoy.getFullYear();
+
+      const selectMes = document.getElementById("selectMes");
+      const selectAño = document.getElementById("selectAño");
+
+      selectMes.innerHTML = "";
+      MESES_NOMBRES.forEach((m, idx) => {
+        let opt = document.createElement("option");
+        opt.value = idx;
+        opt.innerText = m;
+        if (idx === mesActual) opt.selected = true;
+        selectMes.appendChild(opt);
+      });
+
+      selectAño.innerHTML = "";
+      for (let y = añoActual - 2; y <= añoActual + 3; y++) {
+        let opt = document.createElement("option");
+        opt.value = y;
+        opt.innerText = y;
+        if (y === añoActual) opt.selected = true;
+        selectAño.appendChild(opt);
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      
+      if (tab === 'balance') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('balanceView').classList.add('active');
+      } else if (tab === 'calendario') {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('calendarioView').classList.add('active');
+      }
+    }
+
+    function toggleTablaDetalle() {
+      const wrapper = document.getElementById('tablaWrapper');
+      const btn = document.querySelector('#balanceView .btn-toggle-tabla');
+      if (wrapper.style.display === 'block') {
+        wrapper.style.display = 'none';
+        btn.innerText = '📊 VER REGISTRO DETALLE';
+      } else {
+        wrapper.style.display = 'block';
+        btn.innerText = '🙈 OCULTAR REGISTRO DETALLE';
+      }
+    }
+
+    function parseCSV(text) {
+      let lines = text.split("\n");
+      let result = [];
+      let headers = parseCSVLine(lines[0]);
+      for (let i = 1; i < lines.length; i++) {
+        if (!lines[i].trim()) continue;
+        let currentline = parseCSVLine(lines[i]);
+        let obj = {};
+        for (let j = 0; j < headers.length; j++) {
+          let headerKey = headers[j].trim();
+          obj[headerKey] = currentline[j] ? currentline[j].trim() : "";
+        }
+        result.push(obj);
+      }
+      return result;
+    }
+
+    function parseCSVLine(text) {
+      let re_value = /(?!\s*$)\s*(?:'([^'\\]*(?:\\[\S\s][^'\\]*)*)'|"([^"\\]*(?:\\[\S\s][^"\\]*)*)"|([^,'\s\\]*(?:\s+[^,'\s\\]+)*))\s*(?:,\s*|$)/g;
+      let a = [];
+      text.replace(re_value, function(m0, m1, m2, m3) {
+        if (m1 !== undefined) a.push(m1.replace(/\\'/g, "'"));
+        else if (m2 !== undefined) a.push(m2.replace(/\\"/g, '"'));
+        else if (m3 !== undefined) a.push(m3);
+        return "";
+      });
+      return a;
+    }
+
+    function limpiarMonto(valor) {
+      if (valor === null || valor === undefined) return 0;
+      let str = String(valor);
+      let esNegativo = str.includes("-");
+      let soloNumeros = str.replace(/\D/g, "");
+      if (!soloNumeros) return 0;
+      let numero = parseInt(soloNumeros, 10);
+      return esNegativo ? -numero : numero;
+    }
+
+    function format(n) { return n.toLocaleString("es-CO"); }
+    function formatK(n) { if (n === 0) return ""; return `${Math.round(n / 1000)}k`; }
+
+    function parseFecha(fechaStr) {
+      if (!fechaStr) return null;
+      let partes = String(fechaStr).trim().split(/[\/\-]/);
+      if (partes.length === 3) {
+        if (partes[0].length === 4) {
+          return new Date(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2]));
+        } else {
+          return new Date(parseInt(partes[2]), parseInt(partes[1]) - 1, parseInt(partes[0]));
+        }
+      }
+      return null;
+    }
+
+    async function cargarDatos() {
+      document.getElementById('loadingView').style.display = 'block';
+      try {
+        let timeStamp = new Date().getTime();
+        let urlDetalle = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetNameDetalle)}&t=${timeStamp}`;
+
+        let resDetalle = await fetch(urlDetalle);
+        if (!resDetalle.ok) throw new Error("Error al descargar la hoja.");
+
+        let textDetalle = await resDetalle.text();
+        dataDetalle = parseCSV(textDetalle);
+
+        document.getElementById('loadingView').style.display = 'none';
+        renderTodo();
+      } catch (e) {
+        console.error(e);
+        document.getElementById('loadingView').innerHTML = `⚠️ Error cargando Google Sheets.<br><span style="font-size:10px; color:#FF3366;">${e.message}</span>`;
+      }
+    }
+
+    function renderTodo() {
+      renderBalance();
+      renderTablaDetalle();
+      renderCalendario();
+    }
+
+    function renderBalance() {
+      let mesFiltro = parseInt(document.getElementById("selectMes").value, 10);
+      let añoFiltro = parseInt(document.getElementById("selectAño").value, 10);
+
+      let cuentasRaw = { "Bancolombia": 0, "Nequi": 0, "Efectivo": 0 };
+      if (Array.isArray(dataDetalle)) {
+        dataDetalle.forEach(row => {
+          let fecha = parseFecha(row.Fecha || row.date || row.dia);
+          if (!fecha || fecha.getMonth() !== mesFiltro || fecha.getFullYear() !== añoFiltro) return;
+
+          let tipo = (row.Tipo || row.tipo || row.TIPO || "").toLowerCase().trim();
+          let monto = limpiarMonto(row.Monto || row.monto || row.MONTO || "0");
+          let cuenta = row.Cuenta || row.cuenta || row.CUENTA || "Efectivo";
+          if (!cuentasRaw.hasOwnProperty(cuenta)) cuentasRaw[cuenta] = 0;
+          if (tipo === "ingreso") cuentasRaw[cuenta] += monto;
+          if (tipo === "gasto" || tipo === "ahorro") cuentasRaw[cuenta] -= monto;
+        });
+      }
+
+      let balanceNum = Object.values(cuentasRaw).reduce((a, b) => a + b, 0);
+      document.getElementById('balTotalNum').innerText = `$${format(balanceNum)}`;
+      document.getElementById('balTotalNum').style.color = balanceNum >= 0 ? "#00FF88" : "#FF3366";
+      document.getElementById('balTotalCuentas').innerText = `${Object.keys(cuentasRaw).length} CUENTAS ACTIVAS`;
+
+      let cuentasConfig = [
+        { nombre: "Bancolombia", tipo: "Cuenta de ahorros", val: cuentasRaw["Bancolombia"] || 0, inicial: "BC", bg: "#FDDA24", color: "#000" },
+        { nombre: "Nequi", tipo: "Cartera digital", val: cuentasRaw["Nequi"] || 0, inicial: "NQ", bg: "#E00075", color: "#FFF" },
+        { nombre: "Efectivo", tipo: "Físico", val: cuentasRaw["Efectivo"] || 0, inicial: "EF", bg: "#00C853", color: "#FFF" }
+      ];
+
+      let cContainer = document.getElementById('cuentasContainer');
+      cContainer.innerHTML = "";
+      cuentasConfig.forEach(c => {
+        let pct = balanceNum > 0 ? ((c.val / balanceNum) * 100).toFixed(0) + "%" : "0%";
+        cContainer.innerHTML += `
+          <div class="row-item">
+            <div class="row-left">
+              <div class="badge" style="background:${c.bg}; color:${c.color};">${c.inicial}</div>
+              <div class="row-info">
+                <h4>${c.nombre.toUpperCase()}</h4>
+                <span>${c.tipo.toUpperCase()}</span>
+              </div>
+            </div>
+            <div class="row-right">
+              <div class="val">$${format(c.val)}</div>
+              <div class="sub">${pct}</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function renderTablaDetalle() {
+      const tabla = document.getElementById('tablaDetalleContent');
+      if (!Array.isArray(dataDetalle) || dataDetalle.length === 0) {
+        tabla.innerHTML = "<tr><td style='padding:12px; text-align:center;'>No hay registros disponibles.</td></tr>";
+        return;
+      }
+
+      let cols = Object.keys(dataDetalle[0]);
+      let htmlHead = "<thead><tr>" + cols.map(c => `<th>${c.toUpperCase()}</th>`).join('') + "</tr></thead>";
+      
+      let htmlBody = "<tbody>";
+      dataDetalle.forEach(row => {
+        htmlBody += "<tr>" + cols.map(c => `<td>${row[c] || ''}</td>`).join('') + "</tr>";
+      });
+      htmlBody += "</tbody>";
+
+      tabla.innerHTML = htmlHead + htmlBody;
+    }
+
+    function renderCalendario() {
+      let mesFiltro = parseInt(document.getElementById("selectMes").value, 10);
+      let añoFiltro = parseInt(document.getElementById("selectAño").value, 10);
+
+      let ahora = new Date();
+      let esMesActual = (ahora.getMonth() === mesFiltro && ahora.getFullYear() === añoFiltro);
+
+      let primerDiaMes = new Date(añoFiltro, mesFiltro, 1);
+      let ultimoDiaMes = new Date(añoFiltro, mesFiltro + 1, 0);
+      let totalDiasMes = ultimoDiaMes.getDate();
+      let nombreMes = MESES_NOMBRES[mesFiltro].toUpperCase();
+
+      document.getElementById('mesTituloCalendario').innerText = `CALENDARIO • ${nombreMes} ${añoFiltro}`;
+
+      let gastosPorDia = {};
+      for (let d = 1; d <= totalDiasMes; d++) gastosPorDia[d] = 0;
+
+      let sumaTotalGastosMes = 0;
+      let diasConGastoCount = 0;
+      let maxGastoValor = -1;
+      let diaMaxGasto = null;
+
+      if (Array.isArray(dataDetalle)) {
+        dataDetalle.forEach(row => {
+          let tipo = (row.Tipo || row.tipo || "").toLowerCase().trim();
+          if (tipo !== "gasto") return;
+          let fecha = parseFecha(row.Fecha || row.date || row.dia);
+          if (!fecha || fecha.getMonth() !== mesFiltro || fecha.getFullYear() !== añoFiltro) return;
+          let diaGasto = fecha.getDate();
+          let monto = limpiarMonto(row.Monto || row.monto || "0");
+          gastosPorDia[diaGasto] = (gastosPorDia[diaGasto] || 0) + monto;
+        });
+      }
+
+      for (let d = 1; d <= totalDiasMes; d++) {
+        let g = gastosPorDia[d];
+        if (g > 0) {
+          sumaTotalGastosMes += g;
+          diasConGastoCount++;
+          if (g > maxGastoValor) {
+            maxGastoValor = g;
+            diaMaxGasto = d;
+          }
+        }
+      }
+
+      let promedioDiario = diasConGastoCount > 0 ? Math.round(sumaTotalGastosMes / diasConGastoCount) : 0;
+
+      document.getElementById('calTotalGastos').innerText = `$${format(sumaTotalGastosMes)}`;
+      document.getElementById('calPromedioDiario').innerText = `$${format(promedioDiario)}`;
+
+      let diaSemanaInicio = primerDiaMes.getDay();
+      let offsetInicio = diaSemanaInicio === 0 ? 6 : diaSemanaInicio - 1;
+      let calGrid = document.getElementById('calendarGrid');
+      
+      let html = `
+        <div class="cal-day-header">L</div><div class="cal-day-header">M</div><div class="cal-day-header">M</div>
+        <div class="cal-day-header">J</div><div class="cal-day-header">V</div><div class="cal-day-header">S</div><div class="cal-day-header">D</div>
+      `;
+
+      for (let i = 0; i < offsetInicio; i++) {
+        html += `<div class="cal-cell empty"></div>`;
+      }
+
+      for (let dia = 1; dia <= totalDiasMes; dia++) {
+        let gastoDia = gastosPorDia[dia] || 0;
+        let esHoy = esMesActual && (dia === ahora.getDate());
+        let esMaximo = (dia === diaMaxGasto && maxGastoValor > 0);
+
+        let clase = "cal-cell";
+        if (esMaximo) {
+          clase += " max-expense";
+        } else if (gastoDia > 0) {
+          clase += " has-expense";
+        }
+        if (esHoy) clase += " today";
+
+        let badgeMaxHtml = esMaximo ? `<div class="max-badge-tag">🔥 MÁS GASTO</div>` : "";
+
+        html += `
+          <div class="${clase}">
+            ${badgeMaxHtml}
+            <span class="cal-day-num" style="color:${esHoy ? '#00FF88' : '#FFF'}">${dia}</span>
+            <span class="cal-day-amount">${formatK(gastoDia)}</span>
+          </div>
+        `;
+      }
+      calGrid.innerHTML = html;
+    }
+
+    // Inicialización
+    inicializarFiltros();
+    cargarDatos();
+  </script>
+</body>
+</html>
