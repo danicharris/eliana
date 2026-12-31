@@ -556,7 +556,7 @@
 
         <div id="cuentasContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
 
-        <!-- BOTONES VERDE / ROJO DEBAJO DE EFECTIVO Y ENCIMA DE VER REGISTRO DETALLE -->
+        <!-- BOTONES VERDE / ROJO DEBAJO DE LAS CUENTAS Y ENCIMA DE VER REGISTRO DETALLE -->
         <div class="action-pair">
           <button id="btnAbrirIngreso" class="btn-ingreso" onclick="toggleFormMovimiento('ingreso')">+ INGRESO</button>
           <button id="btnAbrirGasto" class="btn-gasto" onclick="toggleFormMovimiento('gasto')">- GASTO</button>
@@ -578,6 +578,7 @@
             <select id="movCuenta" class="field-select">
               <option value="Bancolombia">Bancolombia</option>
               <option value="Nequi">Nequi</option>
+              <option value="AV Villas">AV Villas</option>
               <option value="Efectivo">Efectivo</option>
             </select>
           </div>
@@ -812,7 +813,7 @@
       const añoFiltro = parseInt(document.getElementById("selectAño").value, 10);
       const movimientos = obtenerMovimientos();
 
-      const cuentasRaw = { "Bancolombia": 0, "Nequi": 0, "Efectivo": 0 };
+      const cuentasRaw = { "Bancolombia": 0, "Nequi": 0, "AV Villas": 0, "Efectivo": 0 };
       const movMes = [];
 
       movimientos.forEach(m => {
@@ -835,6 +836,7 @@
       const cuentasConfig = [
         { nombre: "Bancolombia", tipo: "Cuenta de ahorros", val: cuentasRaw["Bancolombia"] || 0, inicial: "BC", bg: "#FDDA24", color: "#000" },
         { nombre: "Nequi", tipo: "Cartera digital", val: cuentasRaw["Nequi"] || 0, inicial: "NQ", bg: "#E00075", color: "#FFF" },
+        { nombre: "AV Villas", tipo: "Cuenta bancaria", val: cuentasRaw["AV Villas"] || 0, inicial: "AV", bg: "#D9232E", color: "#FFF" },
         { nombre: "Efectivo", tipo: "Físico", val: cuentasRaw["Efectivo"] || 0, inicial: "EF", bg: "#00C853", color: "#FFF" }
       ];
 
